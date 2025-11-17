@@ -1,107 +1,72 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 
-/**
- * Date & Time validity example.
- * Uses input type="datetime-local" in an example promo.
- */
-function DateTimeValidityPromo() {
-  const [cart, setCart] = useState("");
-  const [enteredCode, setEnteredCode] = useState("");
-  const [msg, setMsg] = useState("");
+function PromoCRUD() {
+  const [code, setCode] = useState("");
+  const [discount, setDiscount] = useState("");
+  const [promos, setPromos] = useState([]);
 
-  // Example promo with explicit start+end date-times (ISO-ish strings)
-  // In real app these come from backend (ISO 8601), e.g. "2025-11-20T09:00"
-  const promo = {
-    code: "TIMESAVE",
-    type: "percent",
-    value: 100,
-    active: true,
-    // start and end in local datetime-local compatible format (no timezone)
-    start: "2025-11-17T09:00", // promo starts at 9:00 on 20 Nov 2025 (local)
-    end:   "2025-11-20T18:30", // promo ends at 18:30 on 20 Nov 2025 (local)
+  const addPromo = () => {
+    if (!code || !discount) {
+      alert("Enter both code & discount!");
+      return;
+    }
+
+    const newPromo = {
+      id: Date.now(),          // unique id
+      code,
+      discount,
+    };
+
+    setPromos([...promos, newPromo]);
+
+    setCode("");
+    setDiscount("");
   };
 
-  const applyPromo = () => {
-    setMsg("");
-
-    // 1) Check code
-    if (enteredCode !== promo.code) {
-      setMsg("❌ Invalid promo code");
-      return;
-    }
-
-    if (!promo.active) {
-      setMsg("❌ Promo not active");
-      return;
-    }
-
-    // 2) Parse start/end into Date objects.
-    //    Input strings like "2025-11-20T09:00" are parsed by `new Date(...)`
-    //    as local time in most browsers.
-    const now = new Date();
-    const start = new Date(promo.start);
-    const end = new Date(promo.end);
-
-    // 3) Compare times (inclusive start, inclusive end)
-    if (now < start) {
-      setMsg(`❌ Promo not started. Starts at ${start.toLocaleString()}`);
-      return;
-    }
-    if (now > end) {
-      setMsg(`❌ Promo expired at ${end.toLocaleString()}`);
-      return;
-    }
-
-    // 4) Optionally check cart amount (example)
-    if (Number(cart) < 100) {
-      setMsg("❌ Minimum cart ₹100 required for this promo");
-      return;
-    }
-
-    // 5) Calculate discount and show success
-    const discount = promo.type === "percent"
-      ? (promo.value /  Number(cart)) *100
-      : promo.value;
-
-    setMsg(`✔️ Promo applied! You saved ₹${discount}`);
+  const deletePromo = (id) => {
+    setPromos(promos.filter((promo) => promo.id !== id));
   };
 
   return (
-    <div style={{ padding: 20, fontFamily: "Arial" }}>
-      <h3>🕒 Date & Time Validity Promo</h3>
+    <div style={{ padding: 20 }}>
+      <h2>🎟️ Promo CRUD (Very Small Example)</h2>
 
-      <div style={{ marginBottom: 8 }}>
-        <label>Cart Amount: </label>
-        <input
-          type="number"
-          placeholder="e.g. 250"
-          value={cart}
-          onChange={(e) => setCart(e.target.value)}
-        />
-      </div>
+      <input
+        placeholder="Code"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+      />
 
-      <div style={{ marginBottom: 8 }}>
-        <label>Promo Code: </label>
-        <input
-          placeholder="Enter code"
-          value={enteredCode}
-          onChange={(e) => setEnteredCode(e.target.value)}
-        />
-      </div>
+      <input
+        type="number"
+        placeholder="Discount"
+        value={discount}
+        onChange={(e) => setDiscount(e.target.value)}
+        style={{ marginLeft: 10 }}
+      />
 
-      <div style={{ marginBottom: 8 }}>
-        <small>
-          Promo <strong>{promo.code}</strong> valid from{" "}
-          {new Date(promo.start).toLocaleString()} to{" "}
-          {new Date(promo.end).toLocaleString()}
-        </small>
-      </div>
+      <button onClick={addPromo} style={{ marginLeft: 10 }}>
+        Add
+      </button>
 
-      <button onClick={applyPromo}>Apply Promo</button>
+      <hr />
 
-      <div style={{ marginTop: 12 }}>{msg}</div>
+      <h3>Promo List</h3>
+      {promos.length === 0 && <p>No promos added</p>}
+
+      {promos.map((promo) => (
+        <div key={promo.id} style={{ marginBottom: 8 }}>
+          <strong>{promo.code}</strong> - {promo.discount}%
+          <button
+            onClick={() => deletePromo(promo.id)}
+            style={{ marginLeft: 10 }}
+          >
+            Delete
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
 
-export default DateTimeValidityPromo;
+export default PromoCRUD;
