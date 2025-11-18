@@ -1,72 +1,82 @@
-import  { useState } from "react";
+import React, { useState } from "react";
 
-function PromoCRUD() {
-  const [code, setCode] = useState("");
-  const [discount, setDiscount] = useState("");
-  const [promos, setPromos] = useState([]);
+function SimplePromoSearchFilter() {
+  const [search, setSearch] = useState("");
+  const [filterType, setFilterType] = useState("all");
+  const [filterActive, setFilterActive] = useState("all");
 
-  const addPromo = () => {
-    if (!code || !discount) {
-      alert("Enter both code & discount!");
-      return;
-    }
+  // Sample promotions
+  const promos = [
+    { id: 1, code: "SAVE10", type: "percent", active: true },
+    { id: 2, code: "WELCOME50", type: "flat", active: false },
+    { id: 3, code: "NEWUSER20", type: "percent", active: true },
+    { id: 4, code: "FESTIVE100", type: "flat", active: true },
+  ];
 
-    const newPromo = {
-      id: Date.now(),          // unique id
-      code,
-      discount,
-    };
+  // Filter logic
+  const filteredPromos = promos.filter((p) => {
+    const matchesSearch = p.code.toLowerCase().includes(search.toLowerCase());
 
-    setPromos([...promos, newPromo]);
+    const matchesType =
+      filterType === "all" ? true : p.type === filterType;
 
-    setCode("");
-    setDiscount("");
-  };
+    const matchesActive =
+      filterActive === "all"
+        ? true
+        : filterActive === "true"
+        ? p.active
+        : !p.active;
 
-  const deletePromo = (id) => {
-    setPromos(promos.filter((promo) => promo.id !== id));
-  };
+    return matchesSearch && matchesType && matchesActive;
+  });
 
   return (
     <div style={{ padding: 20 }}>
-      <h2>🎟️ Promo CRUD (Very Small Example)</h2>
+      <h2>🔍 Simple Promo Search & Filter</h2>
 
+      {/* Search box */}
       <input
-        placeholder="Code"
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
+        placeholder="Search by code..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
       />
 
-      <input
-        type="number"
-        placeholder="Discount"
-        value={discount}
-        onChange={(e) => setDiscount(e.target.value)}
+      {/* Filter by type */}
+      <select
+        value={filterType}
+        onChange={(e) => setFilterType(e.target.value)}
         style={{ marginLeft: 10 }}
-      />
+      >
+        <option value="all">All Types</option>
+        <option value="percent">Percent</option>
+        <option value="flat">Flat</option>
+      </select>
 
-      <button onClick={addPromo} style={{ marginLeft: 10 }}>
-        Add
-      </button>
+      {/* Filter by active/inactive */}
+      <select
+        value={filterActive}
+        onChange={(e) => setFilterActive(e.target.value)}
+        style={{ marginLeft: 10 }}
+      >
+        <option value="all">All</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
 
       <hr />
 
-      <h3>Promo List</h3>
-      {promos.length === 0 && <p>No promos added</p>}
+      <h3>Results</h3>
+      {filteredPromos.length === 0 && <p>No promotions found.</p>}
 
-      {promos.map((promo) => (
-        <div key={promo.id} style={{ marginBottom: 8 }}>
-          <strong>{promo.code}</strong> - {promo.discount}%
-          <button
-            onClick={() => deletePromo(promo.id)}
-            style={{ marginLeft: 10 }}
-          >
-            Delete
-          </button>
+      {filteredPromos.map((p) => (
+        <div key={p.id} style={{ marginBottom: 8 }}>
+          <strong>{p.code}</strong> — {p.type} —{" "}
+          {p.active ? "Active ✔" : "Inactive ❌"}
         </div>
       ))}
     </div>
   );
 }
 
-export default PromoCRUD;
+export default SimplePromoSearchFilter;
+  
