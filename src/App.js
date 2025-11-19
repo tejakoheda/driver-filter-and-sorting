@@ -1,82 +1,112 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 
-function SimplePromoSearchFilter() {
-  const [search, setSearch] = useState("");
-  const [filterType, setFilterType] = useState("all");
-  const [filterActive, setFilterActive] = useState("all");
+export default function DriverEditExample() {
+  // Initial driver list
+  const [drivers, setDrivers] = useState([
+    { id: 1, name: "Amit", phone: "9876543210", vehicle: "bike" },
+    { id: 2, name: "Sita", phone: "9123456789", vehicle: "car" },
+    { id: 3, name: "rama", phone: "3416354646", vehicle: "auto" },
 
-  // Sample promotions
-  const promos = [
-    { id: 1, code: "SAVE10", type: "percent", active: true },
-    { id: 2, code: "WELCOME50", type: "flat", active: false },
-    { id: 3, code: "NEWUSER20", type: "percent", active: true },
-    { id: 4, code: "FESTIVE100", type: "flat", active: true },
-  ];
+  ]);
 
-  // Filter logic
-  const filteredPromos = promos.filter((p) => {
-    const matchesSearch = p.code.toLowerCase().includes(search.toLowerCase());
+  // This will store driver data when editing
+  const [editDriver, setEditDriver] = useState(null);
 
-    const matchesType =
-      filterType === "all" ? true : p.type === filterType;
+  // Load driver data into the form
+  const startEdit = (driver) => {
+    setEditDriver({ ...driver }); // create a copy
+  };
 
-    const matchesActive =
-      filterActive === "all"
-        ? true
-        : filterActive === "true"
-        ? p.active
-        : !p.active;
+  // Save edited data
+  const saveChanges = () => {
+    if (!editDriver.name || !editDriver.phone) {
+      alert("Fill all fields!");
+      return;
+    }
 
-    return matchesSearch && matchesType && matchesActive;
-  });
+    // Update the drivers list
+    setDrivers(
+      drivers.map((d) =>
+        d.id === editDriver.id ? editDriver : d
+      )
+    );
+
+    // Clear form
+    setEditDriver(null);
+  };
 
   return (
     <div style={{ padding: 20 }}>
-      <h2>🔍 Simple Promo Search & Filter</h2>
+      <h2>👤 Topic 2: Profile Management (Edit Driver)</h2>
 
-      {/* Search box */}
-      <input
-        placeholder="Search by code..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      <h3>Driver List</h3>
 
-      {/* Filter by type */}
-      <select
-        value={filterType}
-        onChange={(e) => setFilterType(e.target.value)}
-        style={{ marginLeft: 10 }}
-      >
-        <option value="all">All Types</option>
-        <option value="percent">Percent</option>
-        <option value="flat">Flat</option>
-      </select>
-
-      {/* Filter by active/inactive */}
-      <select
-        value={filterActive}
-        onChange={(e) => setFilterActive(e.target.value)}
-        style={{ marginLeft: 10 }}
-      >
-        <option value="all">All</option>
-        <option value="true">Active</option>
-        <option value="false">Inactive</option>
-      </select>
-
-      <hr />
-
-      <h3>Results</h3>
-      {filteredPromos.length === 0 && <p>No promotions found.</p>}
-
-      {filteredPromos.map((p) => (
-        <div key={p.id} style={{ marginBottom: 8 }}>
-          <strong>{p.code}</strong> — {p.type} —{" "}
-          {p.active ? "Active ✔" : "Inactive ❌"}
+      {drivers.map((d) => (
+        <div
+          key={d.id}
+          style={{
+            border: "1px solid #ccc",
+            padding: 8,
+            marginBottom: 8,
+          }}
+        >
+          <strong>{d.name}</strong> — {d.phone} — {d.vehicle}
+          <button
+            onClick={() => startEdit(d)}
+            style={{ marginLeft: 10 }}
+          >
+            Edit
+          </button>
         </div>
       ))}
+
+      {/* Show edit form only when editing */}
+      {editDriver && (
+        <div style={{ marginTop: 20 }}>
+          <h3>Edit Driver</h3>
+
+          {/* Name */}
+          <input
+            value={editDriver.name}
+            onChange={(e) =>
+              setEditDriver({ ...editDriver, name: e.target.value })
+            }
+          />
+
+          {/* Phone */}
+          <input
+            value={editDriver.phone}
+            onChange={(e) =>
+              setEditDriver({ ...editDriver, phone: e.target.value })
+            }
+            style={{ marginLeft: 10 }}
+          />
+
+          {/* Vehicle */}
+          <select
+            value={editDriver.vehicle}
+            onChange={(e) =>
+              setEditDriver({ ...editDriver, vehicle: e.target.value })
+            }
+            style={{ marginLeft: 10 }}
+          >
+            <option value="bike">Bike</option>
+            <option value="car">Car</option>
+            <option value="auto">Auto</option>
+          </select>
+
+          <button onClick={saveChanges} style={{ marginLeft: 10 }}>
+            Save
+          </button>
+
+          <button
+            onClick={() => setEditDriver(null)}
+            style={{ marginLeft: 10 }}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
     </div>
   );
 }
-
-export default SimplePromoSearchFilter;
-  
